@@ -1,0 +1,80 @@
+org: gabrielattuy
+service: meumix-api
+
+package:
+  artifact: target/meumix-api-1.0-SNAPSHOT-shaded.jar
+
+provider:
+  name: aws
+  region: us-east-1
+  runtime: java17
+  architecture: arm64
+  environment:
+    USER_POOL_ID: ${env:USER_POOL_ID}
+    CLIENT_ID: ${env:CLIENT_ID}
+  httpApi:
+    authorizers:
+      cognitoAuthorizer:
+        type: jwt
+        identitySource: "$request.header.Authorization"
+        issuerUrl: https://cognito-idp.us-east-1.amazonaws.com/${env:USER_POOL_ID}
+        audience:
+          - ${env:CLIENT_ID}
+  memorySize: 512
+  timeout: 10
+  iamRoleStatements:
+    - Effect: "Allow"
+      Action:
+        - dynamodb:PutItem
+        - dynamodb:Query
+        - dynamodb:GetItem
+        - dynamodb:Scan
+      Resource: "arn:aws:dynamodb:us-east-1:*:table/Sales"
+
+functions:
+  signin:
+    handler: org.summer.handler.SignInHandler
+    events:
+      - httpApi:
+          method: POST
+          path: /signin
+  signup:
+    handler: org.summer.handler.SignUpHandler
+    events:
+      - httpApi:
+          method: POST
+          path: /signup
+  insertfueloftheday:
+    handler: org.summer.handler.InsertFuelOfTheDayHandler
+    events:
+      - httpApi:
+          method: POST
+          path: /insertfuelsales
+          authorizer:
+            name: cognitoAuthorizer
+  getfuelsalesofmonth:
+    handler: org.summer.handler.GetFuelSalesOfMonthHandler
+    events:
+      - httpApi:
+          method: GET
+          path: /fuelsales/month
+          authorizer:
+            name: cognitoAuthorizer
+
+resources:
+  Resources:
+    SalesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: Sales
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: sortKey
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+          - AttributeName: sortKey
+            KeyType: RANGE
+        BillingMode: PAY_PER_REQUEST
