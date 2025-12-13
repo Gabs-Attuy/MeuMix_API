@@ -4,9 +4,7 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
-import org.summer.utils.CalculateMix;
-import org.summer.utils.DateUtil;
-import org.summer.utils.GetUserSub;
+import org.summer.utils.*;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
@@ -46,7 +44,11 @@ public class GetFuelSalesOfMonthHandler implements RequestHandler<APIGatewayProx
                 totals.put(fuelType, totals.getOrDefault(fuelType, BigDecimal.ZERO).add(quantity));
             }
 
-            String result = CalculateMix.calculateMix(totals);
+            Map<String, Object> mix = CalculateMix.calculateMix(totals);
+
+            Map<String, Object> responsePayload = CommissionAssembler.build(totals, mix);
+
+            String result = ToJson.toJson(responsePayload);
 
             return new APIGatewayProxyResponseEvent()
                     .withStatusCode(200)

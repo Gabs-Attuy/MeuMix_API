@@ -8,7 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CalculateMix {
-    public static String calculateMix (Map<String, BigDecimal> totals) {
+    public static Map<String, Object> calculateMix (Map<String, BigDecimal> totals) {
+
         BigDecimal commonGasoline = totals.getOrDefault(FuelTypeEnum.COMMON_GASOLINE.name(), BigDecimal.ZERO);
         BigDecimal powerGasoline = totals.getOrDefault(FuelTypeEnum.POWER_GASOLINE.name(), BigDecimal.ZERO);
         BigDecimal commonEthanol = totals.getOrDefault(FuelTypeEnum.COMMON_ETHANOL.name(), BigDecimal.ZERO);
@@ -34,14 +35,7 @@ public class CalculateMix {
         result.put("totals", totals);
         result.put("mix", mix);
 
-        return toJson(result);
+        return result;
     }
 
-    private static String toJson(Map<String, Object> data) {
-        try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(data);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao converter resposta em JSON", e);
-        }
-    }
 }
