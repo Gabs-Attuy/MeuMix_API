@@ -1,6 +1,7 @@
 package org.summer.service;
 
 import org.summer.client.CognitoClientFactory;
+import org.summer.config.EnvConfig;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.*;
 
@@ -12,7 +13,7 @@ public class CognitoAuthService {
 
     public CognitoAuthService() {
         this.cognitoClient = CognitoClientFactory.create();
-        this.clientId = System.getenv("CLIENT_ID");
+        this.clientId = EnvConfig.CLIENT_ID;
     }
 
     public void signUp(String email, String password) {

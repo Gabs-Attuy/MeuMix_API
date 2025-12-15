@@ -4,6 +4,7 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
+import org.summer.config.EnvConfig;
 import org.summer.utils.*;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -16,7 +17,6 @@ import java.util.Map;
 
 public class GetFuelSalesOfMonthHandler implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent> {
 
-    private static final String TABLE_NAME = "Sales";
     private final DynamoDbClient dynamoDb = DynamoDbClient.create();
 
     @Override
@@ -26,7 +26,7 @@ public class GetFuelSalesOfMonthHandler implements RequestHandler<APIGatewayProx
             String userId = GetUserSub.getSub(requestEvent);
 
             QueryRequest queryRequest = QueryRequest.builder()
-                    .tableName(TABLE_NAME)
+                    .tableName(EnvConfig.DYNAMODB_TABLE)
                     .keyConditionExpression("userId = :uid AND sortKey BETWEEN :start AND :end")
                     .expressionAttributeValues(Map.of(
                             ":uid", AttributeValue.builder().s(userId).build(),

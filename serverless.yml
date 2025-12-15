@@ -4,14 +4,22 @@ service: meumix-api
 package:
   artifact: target/meumix-api-1.0-SNAPSHOT-shaded.jar
 
+custom:
+  dynamodbTableName: Sales
+
 provider:
   name: aws
   region: us-east-1
   runtime: java17
   architecture: arm64
+  memorySize: 512
+  timeout: 10
+
   environment:
     USER_POOL_ID: ${env:USER_POOL_ID}
     CLIENT_ID: ${env:CLIENT_ID}
+    DYNAMODB_TABLE_NAME: ${self:custom.dynamodbTableName}
+
   httpApi:
     authorizers:
       cognitoAuthorizer:
@@ -20,16 +28,16 @@ provider:
         issuerUrl: https://cognito-idp.us-east-1.amazonaws.com/${env:USER_POOL_ID}
         audience:
           - ${env:CLIENT_ID}
-  memorySize: 512
-  timeout: 10
+
   iamRoleStatements:
-    - Effect: "Allow"
+    - Effect: Allow
       Action:
         - dynamodb:PutItem
         - dynamodb:Query
         - dynamodb:GetItem
         - dynamodb:Scan
-      Resource: "arn:aws:dynamodb:us-east-1:*:table/Sales"
+      Resource:
+        - arn:aws:dynamodb:${aws:region}:*:table/${self:custom.dynamodbTableName}
 
 functions:
   signin:
@@ -38,12 +46,14 @@ functions:
       - httpApi:
           method: POST
           path: /signin
+
   signup:
     handler: org.summer.handler.SignUpHandler
     events:
       - httpApi:
           method: POST
           path: /signup
+
   insertfueloftheday:
     handler: org.summer.handler.InsertFuelOfTheDayHandler
     events:
@@ -52,6 +62,7 @@ functions:
           path: /insertfuelsales
           authorizer:
             name: cognitoAuthorizer
+
   getfuelsalesofmonth:
     handler: org.summer.handler.GetFuelSalesOfMonthHandler
     events:
@@ -66,7 +77,7 @@ resources:
     SalesTable:
       Type: AWS::DynamoDB::Table
       Properties:
-        TableName: Sales
+        TableName: ${self:custom.dynamodbTableName}
         AttributeDefinitions:
           - AttributeName: userId
             AttributeType: S

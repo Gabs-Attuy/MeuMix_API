@@ -5,6 +5,7 @@ import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.summer.config.EnvConfig;
 import org.summer.request.InsertFuelOfTheDayRequest;
 import org.summer.utils.GetUserSub;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
@@ -45,7 +46,7 @@ public class InsertFuelOfTheDayHandler implements RequestHandler<APIGatewayProxy
             item.put("liters", AttributeValue.builder().n(request.getLiters().toPlainString()).build());
 
             PutItemRequest putItemRequest = PutItemRequest.builder()
-                    .tableName("Sales")
+                    .tableName(EnvConfig.DYNAMODB_TABLE)
                     .item(item)
                     .build();
 
