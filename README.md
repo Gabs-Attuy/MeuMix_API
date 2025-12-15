@@ -85,6 +85,7 @@ Exemplo de `.env` (criar localmente):
 USER_POOL_ID=us-east-1_abcDefGh
 CLIENT_ID=1a2b3c4d5e6f7g8h
 USER_POOL_ARN=arn:aws:cognito-idp:us-east-1:123456789...
+DYNAMODB_TABLE_NAME=abc
 ```
 
 ---
